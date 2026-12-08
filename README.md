@@ -1,3 +1,7 @@
+**\*Written entirely by AI, so use at your own risk or boycott on principle**
+
+*Depends on the "BG3 Text Support" extension by dev_chromosome16*
+
 Checks the status, passive, spell and interrupt names you use in BG3 stats files (and KHN, Script Extender Lua and progression/list LSX files) against your own mod, vanilla and any other mods you point it at.
 
 - Warning squiggle on an unknown name; error squiggle on a name of the wrong kind (a passive inside `HasStatus`).
@@ -11,5 +15,3 @@ Which arguments count as names is a table in `lib/parse.js` (`SIGNATURES`, `OSI_
 Vanilla data: `data/vanilla.json`, built by `python tools/build_vanilla.py` from the game's .pak files (needs Divine from LSLib: `python tools/build_vanilla.py --divine <Divine.exe> --game-data <game's Data folder>`). It also leaves the extracted stats in `vanilla-stats/` for Go to Definition. Re-run it after a game patch.
 
 Install with Ctrl+Shift+P "Developer: Install Extension from Location..." and pick this folder.
-
-**\*Written entirely by AI, so use at your own risk or boycott on principle**
