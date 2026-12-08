@@ -1,0 +1,142 @@
+{
+  "name": "bg3-stats-refs",
+  "displayName": "BG3 Stats References",
+  "description": "Checks status/passive/spell/interrupt names in BG3 stats, KHN, Lua and LSX files against your mod, vanilla and other mods. Autocomplete, go to definition, find references, rename (F2), and declare missing entries as stubs.",
+  "version": "0.0.1",
+  "publisher": "local",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "bg3StatsRefs.reindex",
+        "title": "BG3 Stats: Re-index workspace"
+      },
+      {
+        "command": "bg3StatsRefs.declare",
+        "title": "BG3 Stats: Declare entry"
+      },
+      {
+        "command": "bg3StatsRefs.addToWhitelist",
+        "title": "BG3 Stats: Add name to whitelist"
+      },
+      {
+        "command": "bg3StatsRefs.addExtraFolder",
+        "title": "BG3 Stats: Add other mod folders…"
+      },
+      {
+        "command": "bg3StatsRefs.removeExtraFolder",
+        "title": "BG3 Stats: Remove other mod folders…"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        { "command": "bg3StatsRefs.declare", "when": "false" },
+        { "command": "bg3StatsRefs.addToWhitelist", "when": "false" }
+      ]
+    },
+    "configuration": {
+      "title": "BG3 Stats References",
+      "properties": {
+        "bg3StatsRefs.severity": {
+          "type": "string",
+          "enum": ["error", "warning", "information", "hint"],
+          "default": "warning",
+          "description": "How an unknown name is shown."
+        },
+        "bg3StatsRefs.wrongKindSeverity": {
+          "type": "string",
+          "enum": ["error", "warning", "information", "hint"],
+          "default": "error",
+          "description": "How a name of the wrong kind is shown (a passive inside HasStatus, for example)."
+        },
+        "bg3StatsRefs.whitelist": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [],
+          "description": "Names that always count as defined (statuses from mods you don't have unpacked, names created at runtime). The quick fix \"Add to the whitelist\" writes here."
+        },
+        "bg3StatsRefs.extraFolders": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [],
+          "markdownDescription": "Other mods' unpacked folders. Their stats (.txt) and .khn files are read for definitions, so names they define count as known. They are never checked themselves.\n\n[Add folders…](command:bg3StatsRefs.addExtraFolder) · [Remove folders…](command:bg3StatsRefs.removeExtraFolder)"
+        },
+        "bg3StatsRefs.extraSignatures": {
+          "type": "object",
+          "default": {},
+          "markdownDescription": "Extra functions whose arguments are stats names, for your own KHN helpers. Keys are argument indexes (or `first` for the first argument that isn't SELF/SWAP/a slot); values are kinds: `status`, `passive`, `spell`, `interrupt`, `group`. Example: `{ \"MyHasMark\": { \"0\": [\"status\"] } }`"
+        },
+        "bg3StatsRefs.include": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [
+            "**/Stats/Generated/**/*.txt",
+            "**/*.khn",
+            "**/ScriptExtender/Lua/**/*.lua",
+            "**/Progressions/*.lsx",
+            "**/Lists/*.lsx",
+            "**/DefaultValues/*.lsx",
+            "**/Feats/*.lsx"
+          ],
+          "description": "Workspace files to index and check."
+        },
+        "bg3StatsRefs.exclude": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["**/node_modules/**", "**/.git/**"],
+          "description": "Workspace files to leave out."
+        },
+        "bg3StatsRefs.vanillaFolder": {
+          "type": "string",
+          "default": "",
+          "description": "Folder holding the extracted vanilla stats, for Go to Definition on vanilla names. Empty: the extension's own vanilla-stats folder (made by tools/build_vanilla.py)."
+        },
+        "bg3StatsRefs.hover": {
+          "type": "boolean",
+          "default": true,
+          "description": "Hovering a known name shows its kind and where it's defined."
+        },
+        "bg3StatsRefs.declare.files": {
+          "type": "object",
+          "default": { "status": "", "passive": "", "spell": "", "interrupt": "" },
+          "description": "File each kind of new declaration goes in (workspace-relative or absolute). Empty: you're asked each time."
+        },
+        "bg3StatsRefs.declare.defaultSpellType": {
+          "type": "string",
+          "default": "Target",
+          "description": "SpellType for a declared spell whose name doesn't contain one (Target, Projectile, Shout, Zone, ...)."
+        },
+        "bg3StatsRefs.declare.fields.status": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["StatusType=BOOST", "DisplayName", "Description", "DescriptionParams", "Icon", "StackId=${name}", "Boosts", "StatusPropertyFlags", "OnApplyFunctors", "OnRemoveFunctors"],
+          "markdownDescription": "Fields in a declared status stub, in order. `Field` gives `data \"Field\" \"\"`; `Field=value` fills the value. `${name}` is the new entry's name. `using X` adds a `using` line."
+        },
+        "bg3StatsRefs.declare.fields.passive": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["DisplayName", "Description", "DescriptionParams", "Icon", "Properties", "Boosts", "StatsFunctorContext", "Conditions", "StatsFunctors"],
+          "markdownDescription": "Fields in a declared passive stub. Same format as the status list."
+        },
+        "bg3StatsRefs.declare.fields.spell": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["SpellType=${spellType}", "SpellRoll", "SpellSuccess", "SpellFail", "TargetConditions", "Icon", "DisplayName", "Description", "DescriptionParams", "UseCosts"],
+          "markdownDescription": "Fields in a declared spell stub. `${spellType}` comes from the name (Projectile_SomeRangedSpell gives Projectile)."
+        },
+        "bg3StatsRefs.declare.fields.interrupt": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["DisplayName", "Description", "DescriptionParams", "Icon", "InterruptContext", "InterruptContextScope", "Container", "Conditions", "Properties", "Success", "Failure", "Cost", "Cooldown"],
+          "markdownDescription": "Fields in a declared interrupt stub."
+        }
+      }
+    }
+  }
+}
